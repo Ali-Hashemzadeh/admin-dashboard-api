@@ -24,6 +24,7 @@ class AuthController extends Controller
      * @OA\JsonContent(
      * required={"email", "password"},
      * @OA\Property(property="email", type="string", format="email", example="admin@example.com"),
+     * @OA\Property(property="mobile", type="string", example="09123456789"),
      * @OA\Property(property="password", type="string", format="password", example="password")
      * )
      * ),
@@ -46,11 +47,14 @@ class AuthController extends Controller
     public function login(Request $request): JsonResponse
     {
         $request->validate([
-            'email' => 'required|email',
-            'password' => 'required',
+            'email' => 'required_without:mobile|nullable|email',
+            'mobile' => 'required_without:email|nullable|string', // You can add phone regex here
+            'password' => 'required|string',
         ]);
 
-        $user = User::where('email', $request->email)->first();
+        $user = User::where('email', $request->email)
+            ->orwhere('mobile', $request->mobile)
+            ->first();
 
         if (! $user || ! Hash::check($request->password, $user->password)) {
             throw ValidationException::withMessages([
