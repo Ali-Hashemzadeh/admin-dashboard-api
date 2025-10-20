@@ -67,4 +67,35 @@ class AuthController extends Controller
 
         return response()->json(['token' => $token]);
     }
+
+
+    /**
+     * @OA\Post(
+     * path="/api/v1/logout",
+     * summary="Log out",
+     * description="Logs out the current authenticated user by revoking their token",
+     * tags={"Authentication"},
+     * security={{"bearerAuth":{}}},
+     * @OA\Response(
+     * response=200,
+     * description="Successfully logged out",
+     * @OA\JsonContent(
+     * @OA\Property(property="message", type="string", example="Logged out successfully")
+     * )
+     * ),
+     * @OA\Response(
+     * response=401,
+     * description="Unauthenticated"
+     * )
+     * )
+     */
+    public function logout(Request $request)
+    {
+        // Get the current token and delete it
+        $request->user()->currentAccessToken()->delete();
+
+        return response()->json([
+            'message' => 'Logged out successfully'
+        ], 200);
+    }
 }
